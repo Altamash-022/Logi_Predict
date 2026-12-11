@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug Report - Logi-Predict</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; max-width: 720px; margin: 2rem auto; padding: 0 1.25rem; color: #1f2937; }
+    h1 { color: #111827; margin-bottom: 0.25rem; }
+    .sub { color: #6b7280; margin-bottom: 1.5rem; }
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 0.55rem 0.7rem; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; font-size: 0.95rem; }
+    textarea { min-height: 100px; }
+    button { background: #2563eb; color: #fff; border: 0; padding: 0.7rem 1.3rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .msg { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    a { color: #2563eb; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'dashboard' %}">&larr; Back to Dashboard</a></p>
+  <h1>Submit a Bug Report</h1>
+  <p class="sub">Share what happened so we can investigate and fix it quickly.</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="msg" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post">
+        {% csrf_token %}
+    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+      <label for="id_website_url">Website</label>
+      <input id="id_website_url" name="website_url" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="id_title">Title *</label>
+      <input id="id_title" name="title" type="text" maxlength="160" required value="{{ form_data.title|default:'' }}">
+    </div>
+    <div class="field">
+      <label for="id_severity">Severity</label>
+      <select id="id_severity" name="severity">
+        <option value="LOW" {% if form_data.severity == "LOW" %}selected{% endif %}>Low</option>
+        <option value="MEDIUM" {% if not form_data.severity or form_data.severity == "MEDIUM" %}selected{% endif %}>Medium</option>
+        <option value="HIGH" {% if form_data.severity == "HIGH" %}selected{% endif %}>High</option>
+        <option value="CRITICAL" {% if form_data.severity == "CRITICAL" %}selected{% endif %}>Critical</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="id_page_url">Page URL or Route</label>
+      <input id="id_page_url" name="page_url" type="text" maxlength="255" value="{{ form_data.page_url|default:'' }}">
+    </div>
+    <div class="field">
+      <label for="id_description">Description *</label>
+      <textarea id="id_description" name="description" required>{{ form_data.description|default:'' }}</textarea>
+    </div>
+    <div class="field">
+      <label for="id_steps_to_reproduce">Steps to Reproduce</label>
+      <textarea id="id_steps_to_reproduce" name="steps_to_reproduce">{{ form_data.steps_to_reproduce|default:'' }}</textarea>
+    </div>
+    <div class="field">
+      <label for="id_reporter_email">Your Email (Optional)</label>
+      <input id="id_reporter_email" name="reporter_email" type="email" value="{{ form_data.reporter_email|default:'' }}">
+    </div>
+    <button type="submit">Submit Bug Report</button>
+  </form>
+</body>
+</html>

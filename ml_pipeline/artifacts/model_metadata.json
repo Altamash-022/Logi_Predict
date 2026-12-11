@@ -1,0 +1,69 @@
+{
+  "origins": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Bhubaneswar",
+    "Chennai",
+    "Coimbatore",
+    "Delhi",
+    "Guwahati",
+    "Hyderabad",
+    "Indore",
+    "Jaipur",
+    "Kolkata",
+    "Lucknow",
+    "Mumbai",
+    "Nagpur",
+    "Patna",
+    "Pune",
+    "Surat",
+    "Visakhapatnam"
+  ],
+  "destinations": [
+    "Ahmedabad",
+    "Bengaluru",
+    "Bhubaneswar",
+    "Chennai",
+    "Coimbatore",
+    "Delhi",
+    "Guwahati",
+    "Hyderabad",
+    "Indore",
+    "Jaipur",
+    "Kolkata",
+    "Lucknow",
+    "Mumbai",
+    "Nagpur",
+    "Patna",
+    "Pune",
+    "Surat",
+    "Visakhapatnam"
+  ],
+  "carriers": [
+    "BlueDart",
+    "DTDC",
+    "Delhivery",
+    "EcomExpress",
+    "IndiaPost"
+  ],
+  "weather_conditions": [
+    "Clear",
+    "Cloudy",
+    "Fog",
+    "Heavy_Rain",
+    "Light_Rain",
+    "Storm"
+  ],
+  "carrier_avg_delays": {
+    "BlueDart": 2.64,
+    "DTDC": 5.42,
+    "Delhivery": 4.13,
+    "EcomExpress": 4.67,
+    "IndiaPost": 7.31
+  },
+  "metrics": {
+    "mae": 1.6620,
+    "rmse": 2.0741,
+    "r2": 0.4876
+}
+}

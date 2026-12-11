@@ -1,0 +1,9 @@
+
+===== FINAL MODEL EVALUATION =====
+
+Model: LinearRegression
+Testing Records: 1000
+
+MAE: 1.6620 hours
+RMSE: 2.0741 hours
+R2 Score: 0.4876

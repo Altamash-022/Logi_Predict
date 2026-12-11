@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - Logi-Predict</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 820px; margin: 2rem auto; padding: 0 1.25rem; color: #1f2937; }
+    h1, h2 { color: #111827; }
+    a { color: #2563eb; }
+    .meta { color: #6b7280; font-size: 0.9rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'dashboard' %}">&larr; Back to Dashboard</a></p>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Last updated: 10-12-2026 | Logi-Predict Shipment Delay Risk Platform</p>
+  <h2>1. Information We Process</h2>
+  <p>Logi-Predict processes shipment routing metadata (origin, destination, carrier, distance, planned transit/warehouse hours, weather condition, and predicted delay metrics) along with optional bug report details submitted by users.</p>
+  <h2>2. How Data Is Used</h2>
+  <p>Operational shipment records are used to compute delay risk scores, display fleet telemetry, and support rerouting decisions. Optional bug report details are used solely to diagnose and resolve platform issues.</p>
+  <h2>3. Data Retention &amp; Security</h2>
+  <p>Records remain in the application database until cleared or maintained by administrators. Access to administrative records is restricted to authorized accounts.</p>
+  <h2>4. Contact</h2>
+  <p>For privacy questions or data removal requests, reach out via the <a href="{% url 'bug_report' %}">Bug Report &amp; Support</a> page.</p>
+</body>
+</html>

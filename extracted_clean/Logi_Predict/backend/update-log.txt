@@ -1,0 +1,200 @@
+﻿[2026-12-10 18:59:07]
+File: .\config\settings.py
+Backup: .\config\settings.py.2026-12-10_18-59-07.bak
+What changed: Removed stray leading "rest_framework", line and removed duplicate DATABASES dictionary that overrode dj_database_url.
+Why: Prevent syntax/import issues at top of settings.py and ensure DATABASE_URL configuration is not overwritten.
+
+[2026-12-10 18:59:38]
+Files: .\predictor\models.py, .\predictor\admin.py
+Backups: .\predictor\models.py.2026-12-10_18-59-38.bak, .\predictor\admin.py.2026-12-10_18-59-38.bak
+What changed: Added BugReport model to predictor/models.py and registered BugReportAdmin in predictor/admin.py.
+Why: Support user bug report submissions and triage tracking in Django admin (Guide Item #20).
+
+[10-12-2026 19:02:22]
+File: .\predictor\admin.py
+Timestamp: 10-12-2026_19-02-22
+What changed: Replaced literal \1 in predictor/admin.py import with explicit model names (Carrier, Shipment, BugReport).
+Why: Fix SyntaxError caused by PowerShell regex replacement backreference syntax.
+
+[2026-12-10 19:03:35]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.2026-12-10_19-03-35.bak
+What changed: Added server-side validation for empty strings, identical origin/destination, non-numeric float conversions, and out-of-range values in dashboard predict_new POST handler.
+Why: Prevent 500 ValueError crashes on malformed or empty form submissions without altering valid prediction flow (Guide Item #17).
+
+[2026-12-10 19:04:28]
+Files: .\predictor\templates\predictor\404.html, .\predictor\templates\predictor\bug_report.html, .\predictor\templates\predictor\terms.html, .\predictor\templates\predictor\privacy.html
+Timestamp: 2026-12-10_19-04-28
+What changed: Created standalone privacy.html, terms.html, 404.html, and bug_report.html templates under predictor/templates/predictor/.
+Why: Provide legal, custom 404, and bug reporting views without altering dashboard.html (Guide Items #1, #2, #3, #20).
+
+[2026-12-10 19:05:08]
+Files: .\predictor\views.py, .\predictor\urls.py
+Backups: .\predictor\views.py.2026-12-10_19-05-08.bak, .\predictor\urls.py.2026-12-10_19-05-08.bak
+What changed: Added privacy_view, terms_view, bug_report_view, and robots_txt_view in predictor/views.py and registered /privacy/, /terms/, /bug-report/, and /robots.txt in predictor/urls.py.
+Why: Connect standalone pages and crawler rules cleanly without changing existing dashboard or reroute behavior (Guide Items #1, #2, #16, #20).
+
+[2026-12-10 19:05:44]
+Files: .\config\urls.py, .\predictor\templates\predictor\dashboard.html
+Backups: .\config\urls.py.2026-12-10_19-05-44.bak, .\predictor\templates\predictor\dashboard.html.2026-12-10_19-05-44.bak
+What changed: Configured handler404 in config/urls.py and added description and Open Graph meta tags in dashboard.html head.
+Why: Support custom 404 page rendering and clean link/search previews without altering existing UI or scripts (Guide Items #3, #4, #6).
+
+[2026-12-10 19:06:19]
+File: .\predictor\templates\predictor\dashboard.html
+Backup: .\predictor\templates\predictor\dashboard.html.2026-12-10_19-06-19.bak
+What changed: Added non-destructive footer links (Privacy, Terms, Bug Report) and dismissible cookie notice before </body> in dashboard.html.
+Why: Expose legal and bug-report routes and basic cookie notice without altering existing dashboard UI or scripts (Guide Items #1, #2, #8, #20).
+
+[2026-12-10 19:06:53]
+File: .\config\settings.py
+Backup: .\config\settings.py.2026-12-10_19-06-53.bak
+What changed: Wired SECRET_KEY and ALLOWED_HOSTS to environment variables with localhost defaults and added conditional HTTPS/cookie settings controlled by USE_HTTPS.
+Why: Avoid hardcoded production secrets/hosts while keeping local HTTP development working without redirects or cookie blocks (Guide Items #5, #7).
+
+[2026-12-10 19:07:39]
+Files: .\config\settings.py, .\.env.example
+Backup: .\config\settings.py.2026-12-10_19-07-39.bak
+What changed: Added WhiteNoiseMiddleware, STATIC_ROOT, and STORAGES config in settings.py; created .env.example template.
+Why: Support production static asset serving and document required environment variables cleanly (Guide Items #5, #13).
+
+[2026-12-10 19:08:10]
+Files: .\predictor\sitemaps.py, .\predictor\urls.py
+Backup: .\predictor\urls.py.2026-12-10_19-08-10.bak
+What changed: Added StaticViewSitemap in predictor/sitemaps.py and registered /sitemap.xml in predictor/urls.py.
+Why: Expose search-friendly sitemap routes for public/legal/support pages (Guide Item #16).
+
+[2026-12-10 19:08:28]
+Files: .\predictor\sitemaps.py, .\predictor\urls.py
+Backup: .\predictor\urls.py.2026-12-10_19-08-28.bak
+What changed: Added StaticViewSitemap in predictor/sitemaps.py and registered /sitemap.xml in predictor/urls.py.
+Why: Expose search-friendly sitemap routes for public/legal/support pages (Guide Item #16).
+
+[2026-12-10 19:08:54]
+File: .\predictor\sitemaps.py
+Timestamp: 2026-12-10_19-08-54
+What changed: Created predictor/sitemaps.py with StaticViewSitemap after Resolve-Path failed on a non-existent target path.
+Why: Resolve ModuleNotFoundError for predictor.sitemaps during manage.py check and URL resolution (Guide Item #16).
+
+[10-12-2026 19:14:40]
+Files: .\predictor\views.py, .\predictor\templates\predictor\bug_report.html
+Backups: .\predictor\views.py.10-12-2026_19-14-40.bak, .\predictor\templates\predictor\bug_report.html.10-12-2026_19-14-40.bak
+What changed: Added honeypot field check and optional reporter_email validation in bug_report_view and bug_report.html.
+Why: Reduce bot form submissions and reject malformed email addresses cleanly (Guide Items #17, #18).
+
+[10-12-2026 19:15:00]
+Files: .\predictor\templates\predictor\privacy.html, .\predictor\templates\predictor\terms.html
+What changed: Updated displayed date format to dd-MM-yyyy (10-12-2026) on privacy and terms pages and standardized log dates to dd-MM-yyyy.
+Why: Match the requested dd-MM-yyyy date format across updates and records.
+
+[10-12-2026 19:16:40]
+File: .\predictor\urls.py
+Backup: .\predictor\urls.py.10-12-2026_19-16-40.bak
+What changed: Normalized predictor/urls.py and ensured /sitemap.xml is registered with StaticViewSitemap before urlpatterns evaluation.
+Why: Resolve 404 on /sitemap.xml while keeping all existing dashboard, reroute, legal, bug-report, and API routes intact (Guide Item #16).
+
+[10-12-2026 19:17:17]
+File: .\config\settings.py
+Backup: .\config\settings.py.10-12-2026_19-17-17.bak
+What changed: Added 'django.contrib.sitemaps' to INSTALLED_APPS in config/settings.py.
+Why: Resolve TemplateDoesNotExist for sitemap.xml so /sitemap.xml renders properly (Guide Item #16).
+
+[10-12-2026 19:24:29]
+File: .\predictor\templates\predictor\dashboard.html
+Backup: .\predictor\templates\predictor\dashboard.html.10-12-2026_19-24-29.bak
+What changed: Added client-side JavaScript validation for predict_new shipment forms in dashboard.html.
+Why: Catch empty required fields, same origin/destination, and invalid numeric ranges immediately in the browser before server round-trip (Guide Item #17).
+
+[10-12-2026 19:26:00]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.10-12-2026_19-26-00.bak
+What changed: Added lightweight IP-based view rate limiting (_is_rate_limited) for predict_new and bug_report POST requests in predictor/views.py.
+Why: Mitigate rapid automated or accidental burst POST submissions without affecting normal interactive use (Guide Item #18).
+
+[10-12-2026 19:26:44]
+Files: predictor/static/images/favicon.svg, predictor/static/images/og-preview.svg, .\predictor\templates\predictor\dashboard.html
+Backup: .\predictor\templates\predictor\dashboard.html.10-12-2026_19-26-44.bak
+What changed: Added favicon and Open Graph preview assets under predictor/static/images/ and linked them in dashboard.html head.
+Why: Provide browser tab icon and social link preview card without altering dashboard functionality (Guide Items #6, #15).
+
+[10-12-2026 19:27:17]
+Files: predictor/static/images/favicon.svg, predictor/static/images/og-preview.svg
+What changed: Created favicon.svg and og-preview.svg cleanly after fixing nested quote escaping in the previous command.
+Why: Complete Step 3 favicon and social preview assets without PowerShell quote collision (Guide Items #6, #15).
+
+[10-12-2026 19:27:56]
+Files: predictor/templates/*.html, staticfiles/
+What changed: Audited templates for missing img alt attributes (updated 0 file(s)) and ran collectstatic --noinput.
+Why: Ensure image accessibility fallback and verify static asset bundling for deployment (Guide Items #8, #11, #12, #13, #14).
+
+[10-12-2026 19:28:51]
+File: .\predictor\templates\predictor\dashboard.html
+Backup: .\predictor\templates\predictor\dashboard.html.10-12-2026_19-28-51.bak
+What changed: Added lightweight LogiAnalytics event hook in dashboard.html head.
+Why: Provide a clean analytics extension point without external network blocking or extra script overhead (Guide Item #19).
+
+[11-12-2026 17:33:10]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.11-12-2026_17-33-10.bak
+What changed: Added strict input and range validation helper (_validate_shipment_inputs) and range check helper in predictor/views.py (and api_views.py if present).
+Why: Prevent out-of-range or invalid shipment values from reaching prediction logic (Security Item #1).
+
+[11-12-2026 17:34:29]
+File: .\config\settings.py
+Backup: .\config\settings.py.11-12-2026_17-34-29.bak
+What changed: Added DATA_UPLOAD_MAX_MEMORY_SIZE (2 MB) and DATA_UPLOAD_MAX_NUMBER_FIELDS (200) in config/settings.py alongside existing view rate limiting.
+Why: Limit oversized request payloads and mitigate DoS risk (Security Item #2).
+
+[11-12-2026 17:35:05]
+File: .\config\settings.py
+Backup: .\config\settings.py.11-12-2026_17-35-05.bak
+What changed: Added SESSION_COOKIE_HTTPONLY, SESSION_COOKIE_SAMESITE, CSRF_COOKIE_SAMESITE, and SESSION_COOKIE_AGE in config/settings.py.
+Why: Harden session and CSRF cookie handling against cross-site and script-based cookie access (Security Item #3).
+
+[11-12-2026 17:35:39]
+File: .\config\settings.py
+Backup: .\config\settings.py.11-12-2026_17-35-39.bak
+What changed: Added SECURE_CONTENT_TYPE_NOSNIFF, X_FRAME_OPTIONS, and SECURE_REFERRER_POLICY in config/settings.py.
+Why: Harden browser rendering against MIME sniffing, clickjacking, and unsafe referrer leakage (Security Item #4).
+
+[11-12-2026 17:36:22]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.11-12-2026_17-36-22.bak
+What changed: Added explicit allowlist helper (ALLOWED_BUG_SEVERITIES and _sanitize_bug_severity) in predictor/views.py to enforce safe field mapping.
+Why: Ensure explicit field allowlisting and prevent unintended or out-of-range values during model/form handling (Security Item #5).
+
+[11-12-2026 17:37:02]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.11-12-2026_17-37-02.bak
+What changed: Added _truncate_safe_text helper in predictor/views.py to bound string input lengths safely.
+Why: Prevent oversized text inputs and avoid complex regex or excessive string processing overhead (Security Item #6).
+
+[11-12-2026 17:37:28]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.11-12-2026_17-37-28.bak
+What changed: Added _ensure_post_only guard helper in predictor/views.py alongside Django Admin authentication protection.
+Why: Prevent unintended GET state changes and reinforce explicit method/access checks (Security Item #7).
+
+[11-12-2026 17:37:51]
+File: .\config\settings.py
+Backup: .\config\settings.py.11-12-2026_17-37-51.bak
+What changed: Added SECURE_PROXY_SSL_HEADER for reverse-proxy HTTPS detection in config/settings.py.
+Why: Ensure accurate HTTPS header detection behind proxies while keeping local runs clean (Security Item #8).
+
+[11-12-2026 17:38:29]
+File: .\dependency-audit.txt
+What changed: Ran dependency integrity check (pip check), optional pip-audit scan, and captured installed package list in dependency-audit.txt.
+Why: Audit installed packages for conflicts or known dependency issues before deployment (Security Item #9).
+
+[11-12-2026 17:39:00]
+File: .\config\settings.py
+Backup: .\config\settings.py.11-12-2026_17-39-00.bak
+What changed: Added env-driven CORS_ALLOWED_ORIGINS allowlist in config/settings.py without wildcard origin defaults.
+Why: Prepare explicit cross-origin origin allowlisting safely for API endpoints (Security Item #10).
+
+[11-12-2026 18:29:52]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.11-12-2026_18-29-52.bak
+What changed: Added custom_404_view in predictor/views.py to render predictor/404.html with HTTP 404 status.
+Why: Ensure handler404 in config/urls.py resolves cleanly when DEBUG=False in production.
+

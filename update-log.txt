@@ -1,0 +1,6 @@
+﻿[11-12-2026 17:32:36]
+File: .\predictor\views.py
+Backup: .\predictor\views.py.11-12-2026_17-32-36.bak
+What changed: Added strict input and range validation helper (_validate_shipment_inputs) and range check helper in predictor/views.py (and api_views.py if present).
+Why: Prevent out-of-range or invalid shipment values from reaching prediction logic (Security Item #1).
+

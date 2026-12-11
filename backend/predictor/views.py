@@ -1,0 +1,159 @@
+import json
+import uuid
+from datetime import timedelta
+from django.contrib import messages
+from django.db.models import Avg, Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from predictor.models import Carrier, Shipment
+from predictor.services.ml_predictor import DelayPredictorService
+from predictor.services.weather_service import MockWeatherService
+
+
+def dashboard(request):
+    metadata = DelayPredictorService.get_metadata()
+    carriers = Carrier.objects.all().order_by("name")
+
+    if request.method == "POST" and request.POST.get("action") == "predict_new":
+        origin = request.POST.get("origin")
+        destination = request.POST.get("destination")
+        carrier_name = request.POST.get("carrier")
+        distance_km = float(request.POST.get("distance_km", 500))
+        warehouse_hours = float(request.POST.get("warehouse_processing_hours", 1.5))
+        transit_hours = float(request.POST.get("planned_transit_hours", 18))
+        weather_override = request.POST.get("weather_condition") or None
+
+        weather_data = MockWeatherService.get_route_weather(
+            destination=destination, override_condition=weather_override
+        )
+        weather_condition = weather_data["condition"]
+
+        carrier_obj, _ = Carrier.objects.get_or_create(
+            name=carrier_name,
+            defaults={
+                "historical_delay_avg": metadata["carrier_avg_delays"].get(
+                    carrier_name, 2.5
+                )
+            },
+        )
+
+        created_dt = timezone.now()
+        planned_dt = created_dt + timedelta(hours=transit_hours)
+
+        pred_delay = DelayPredictorService.predict_delay(
+            origin=origin,
+            destination=destination,
+            carrier=carrier_obj.name,
+            weather_condition=weather_condition,
+            distance_km=distance_km,
+            warehouse_processing_hours=warehouse_hours,
+            historical_carrier_delay_avg=carrier_obj.historical_delay_avg,
+            shipment_created_at=created_dt.isoformat(),
+            planned_eta=planned_dt.isoformat(),
+        )
+
+        new_shipment = Shipment.objects.create(
+            shipment_id=f"SHP-{uuid.uuid4().hex[:6].upper()}",
+            shipment_created_at=created_dt,
+            origin=origin,
+            destination=destination,
+            carrier=carrier_obj,
+            distance_km=distance_km,
+            weather_condition=weather_condition,
+            planned_eta=planned_dt,
+            warehouse_processing_hours=warehouse_hours,
+            historical_carrier_delay_avg=carrier_obj.historical_delay_avg,
+            predicted_delay_hours=pred_delay,
+        )
+
+       
+        messages.success(
+            request,
+            f"Shipment: {new_shipment.shipment_id} | "
+            f"Weather: {weather_condition} | "
+            f"Predicted Delay: {pred_delay:.2f} hours | "
+            f"Predicted ETA: "
+            f"{timezone.localtime(new_shipment.predicted_eta):%d-%m-%Y %H:%M} | "
+            f"Delivery Status: {new_shipment.delivery_status} | "
+            f"Risk: {new_shipment.get_risk_level_display()}"
+        )
+        return redirect("dashboard")
+
+
+    risk_filter = request.GET.get("risk", "ALL")
+    search_query = request.GET.get("q", "").strip()
+
+    shipments = Shipment.objects.select_related("carrier").all()
+    if risk_filter in {"AT_RISK", "WATCH", "ON_TIME"}:
+        shipments = shipments.filter(risk_level=risk_filter)
+    if search_query:
+        shipments = shipments.filter(
+            Q(shipment_id__icontains=search_query)
+            | Q(origin__icontains=search_query)
+            | Q(destination__icontains=search_query)
+            | Q(carrier__name__icontains=search_query)
+        )
+
+    all_shipments = Shipment.objects.all()
+    total_count = all_shipments.count()
+    at_risk_count = all_shipments.filter(risk_level="AT_RISK").count()
+    watch_count = all_shipments.filter(risk_level="WATCH").count()
+    rerouted_count = all_shipments.filter(status="REROUTED").count()
+    avg_delay = (
+        all_shipments.aggregate(avg=Avg("predicted_delay_hours"))["avg"] or 0.0
+    )
+
+    # Chart Data 1: Average Predicted Delay by Weather Condition
+    weather_stats = (
+        all_shipments.values("weather_condition")
+        .annotate(avg_delay=Avg("predicted_delay_hours"), count=Count("id"))
+        .order_by("-avg_delay")
+    )
+    weather_labels = [w["weather_condition"] for w in weather_stats]
+    weather_values = [round(w["avg_delay"], 2) for w in weather_stats]
+
+    # Chart Data 2: Average Predicted Delay by Carrier
+    carrier_stats = (
+        all_shipments.values("carrier__name")
+        .annotate(avg_delay=Avg("predicted_delay_hours"))
+        .order_by("-avg_delay")
+    )
+    carrier_labels = [c["carrier__name"] for c in carrier_stats]
+    carrier_values = [round(c["avg_delay"], 2) for c in carrier_stats]
+
+    context = {
+        "shipments": shipments[:50],
+        "total_count": total_count,
+        "at_risk_count": at_risk_count,
+        "watch_count": watch_count,
+        "rerouted_count": rerouted_count,
+        "avg_delay": round(avg_delay, 2),
+        "risk_filter": risk_filter,
+        "search_query": search_query,
+        "origins": metadata.get("origins", []),
+        "destinations": metadata.get("destinations", []),
+        "carriers": carriers,
+        "weather_conditions": metadata.get("weather_conditions", []),
+        "model_metrics": metadata.get("metrics", {}),
+        "weather_labels_json": json.dumps(weather_labels),
+        "weather_values_json": json.dumps(weather_values),
+        "carrier_labels_json": json.dumps(carrier_labels),
+        "carrier_values_json": json.dumps(carrier_values),
+    }
+    return render(request, "predictor/dashboard.html", context)
+
+
+def reroute_shipment(request, pk):
+    if request.method == "POST":
+        shipment = get_object_or_404(Shipment, pk=pk)
+        shipment.status = "REROUTED"
+        shipment.reroute_notes = (
+            f"Priority bypass corridor assigned at {timezone.now().strftime('%H:%M UTC')} "
+            f"due to {shipment.predicted_delay_hours}h predicted delay ({shipment.weather_condition})."
+        )
+        shipment.save()
+        messages.info(
+            request,
+            f"Truck for {shipment.shipment_id} ({shipment.origin} -> {shipment.destination}) marked as REROUTED.",
+        )
+    return redirect("dashboard")

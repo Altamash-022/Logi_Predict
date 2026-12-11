@@ -1,0 +1,5 @@
+Model,CV_MAE,Best_Parameters
+Linear Regression,1.6494469383252366,{}
+Gradient Boosting,1.6689519676302578,"{'regressor__learning_rate': 0.1, 'regressor__max_depth': 2, 'regressor__n_estimators': 100}"
+Random Forest,1.6886229288473051,"{'regressor__max_depth': 8, 'regressor__min_samples_leaf': 1, 'regressor__n_estimators': 200}"
+Baseline,2.3947579352389696,{}

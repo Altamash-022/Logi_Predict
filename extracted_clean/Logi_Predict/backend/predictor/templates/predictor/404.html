@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found (404) - Logi-Predict</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 680px; margin: 4rem auto; padding: 0 1.25rem; color: #1f2937; text-align: center; }
+    h1 { font-size: 2.25rem; margin-bottom: 0.5rem; color: #111827; }
+    p { color: #4b5563; margin-bottom: 1.5rem; }
+    .btn { display: inline-block; padding: 0.65rem 1.2rem; background: #2563eb; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    .secondary { margin-left: 0.75rem; color: #2563eb; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>404 - Route Not Found</h1>
+  <p>The page or shipment endpoint you requested could not be found.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Return to Dashboard</a>
+  <a class="secondary" href="{% url 'bug_report' %}">Report an Issue</a>
+</body>
+</html>
