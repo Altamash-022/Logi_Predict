@@ -157,3 +157,8 @@ def reroute_shipment(request, pk):
             f"Truck for {shipment.shipment_id} ({shipment.origin} -> {shipment.destination}) marked as REROUTED.",
         )
     return redirect("dashboard")
+
+from django.http import JsonResponse
+
+def health_check(request):
+    return JsonResponse({"status": "ok"})
