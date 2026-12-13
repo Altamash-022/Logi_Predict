@@ -145,3 +145,17 @@ class Shipment(models.Model):
             f"({self.risk_level})"
         )
 
+
+
+class BugReport(models.Model):
+    section = models.CharField(max_length=100, default="+ New shipment")
+    reporter_email = models.EmailField(max_length=150, blank=True, default="")
+    summary = models.CharField(max_length=200)
+    steps_to_reproduce = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"[{self.section}] {self.summary}"

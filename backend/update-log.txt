@@ -1,0 +1,2 @@
+Updated: 2026-12-13
+Added: /privacy/, /terms/, /bug-report/ (with BugReport model & admin), custom 404.html, /robots.txt, /sitemap.xml, SVG assets, cookie consent banner, client validation, analytics hook, and USE_HTTPS.

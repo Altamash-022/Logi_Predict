@@ -229,3 +229,80 @@ from django.http import JsonResponse
 
 def health_check(request):
     return JsonResponse({"status": "ok"})
+
+
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from django.http import HttpResponse
+from predictor.models import BugReport
+
+_RATE_LIMIT_BUCKETS = {}
+
+
+def _is_rate_limited(request, key_prefix="bug", limit=8, window_seconds=60):
+    import time
+    ip = (request.META.get("HTTP_X_FORWARDED_FOR") or request.META.get("REMOTE_ADDR") or "unknown").split(",")[0].strip()
+    bucket_key = f"{key_prefix}:{ip}"
+    now = time.time()
+    timestamps = [t for t in _RATE_LIMIT_BUCKETS.get(bucket_key, []) if now - t < window_seconds]
+    if len(timestamps) >= limit:
+        _RATE_LIMIT_BUCKETS[bucket_key] = timestamps
+        return True
+    timestamps.append(now)
+    _RATE_LIMIT_BUCKETS[bucket_key] = timestamps
+    return False
+
+
+def privacy_view(request):
+    return render(request, "predictor/privacy.html")
+
+
+def terms_view(request):
+    return render(request, "predictor/terms.html")
+
+
+def bug_report_view(request):
+    if request.method == "POST":
+        if (request.POST.get("website_url") or "").strip():
+            messages.success(request, "Bug report received.")
+            return redirect("bug_report")
+        if _is_rate_limited(request, key_prefix="bug_report", limit=8, window_seconds=60):
+            messages.error(request, "Too many requests. Please wait a minute and try again.")
+            return redirect("bug_report")
+
+        section = (request.POST.get("section") or "+ New shipment").strip()[:100]
+        reporter_email = (request.POST.get("reporter_email") or "").strip()[:150]
+        summary = (request.POST.get("summary") or "").strip()[:200]
+        steps = (request.POST.get("steps_to_reproduce") or "").strip()[:2000]
+
+        if reporter_email:
+            try:
+                validate_email(reporter_email)
+            except ValidationError:
+                messages.error(request, "Please enter a valid email address or leave it blank.")
+                return render(request, "predictor/bug_report.html")
+
+        if not summary or not steps:
+            messages.error(request, "Please provide both an issue summary and details.")
+            return render(request, "predictor/bug_report.html")
+
+        BugReport.objects.create(
+            section=section,
+            reporter_email=reporter_email,
+            summary=summary,
+            steps_to_reproduce=steps,
+        )
+        messages.success(request, "Bug report saved successfully.")
+        return redirect("bug_report")
+
+    return render(request, "predictor/bug_report.html")
+
+
+def robots_txt_view(request):
+    sitemap_url = request.build_absolute_uri("/sitemap.xml")
+    content = f"User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: {sitemap_url}\n"
+    return HttpResponse(content, content_type="text/plain; charset=utf-8")
+
+
+def custom_404_view(request, exception):
+    return render(request, "predictor/404.html", status=404)
