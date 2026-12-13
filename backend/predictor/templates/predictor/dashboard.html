@@ -182,4 +182,89 @@ const pages=['command','shipments','analytics','predict','network','reports'];le
 const wl={{ weather_labels_json|safe }},wv={{ weather_values_json|safe }},cl={{ carrier_labels_json|safe }},cv={{ carrier_values_json|safe }};function chart(id,labels,values,color,type='bar'){charts.push(new Chart(document.getElementById(id),{type,data:{labels,datasets:[{data:values,backgroundColor:color,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut'}},...(type==='bar'?{scales:{y:{beginAtZero:true}}}:{})}}))}show(location.hash.slice(1)|| (location.search?'shipments':'command'));if(window.Chart){chart('weatherOverview',wl,wv,'#3978f6');chart('carrierOverview',cl,cv,'#3978f6');chart('weatherChart',wl,wv,'#79d96b');chart('carrierChart',cl,cv,'#39a96b');const total=Number('{{ total_count }}'),risk=Number('{{ at_risk_count }}'),watch=Number('{{ watch_count }}');chart('riskChart',['At risk','Watch','Low risk'],[risk,watch,Math.max(0,total-risk-watch)],['#ef5350','#f5b942','#36b779'],'doughnut');}else{document.querySelectorAll('.chartbox').forEach(e=>e.textContent='Charts unavailable: check internet connection.');}
 
 const riskPercent=Number('{{ total_count }}')?Math.round(100*Number('{{ at_risk_count }}')/Number('{{ total_count }}')):0;document.getElementById('riskPct').textContent=riskPercent+'%';document.getElementById('riskBar').style.width=riskPercent+'%';try{document.body.classList.toggle('dark',localStorage.getItem('logi-theme')==='dark')}catch(e){}document.getElementById('theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('logi-theme',document.body.classList.contains('dark')?'dark':'light')}catch(e){}};document.getElementById('export').onclick=()=>{const rows=[...document.querySelectorAll('#shipments table tr')].map(r=>[...r.cells].slice(0,10).map(c=>{let t=c.textContent.trim();if(/^[=+@-]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}).join(','));let u=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));let a=document.createElement('a');a.href=u;a.download='logi-shipments.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-</script></body></html>
+</script>
+<!-- Privacy Policy & Bug Report Quick Bar + Modals -->
+<div id="supportBar" class="d-flex justify-content-end gap-2 mt-3 mb-2">
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#privacyPolicyModal">Privacy Policy</button>
+  <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#bugReportModal">Bug Report</button>
+</div>
+
+<div class="modal fade" id="privacyPolicyModal" tabindex="-1" aria-labelledby="privacyPolicyLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="privacyPolicyLabel">Privacy Policy — Logi-Predict</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Data Usage:</strong> Shipment route details (origin hub, destination hub, carrier, warehouse/transit hours, and weather inputs) are used to compute hub distances, log shipment records, and generate delay delay forecasts.</p>
+        <p><strong>Storage &amp; Retention:</strong> Deployed demo instances may use ephemeral storage where local database changes can reset across restarts or redeploys. Avoid entering sensitive personal or confidential customer data during testing.</p>
+        <p class="mb-0"><strong>Telemetry &amp; Diagnostics:</strong> Basic operational status and error diagnostics may be recorded to keep the forecasting service reliable.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="bugReportModal" tabindex="-1" aria-labelledby="bugReportLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="bugReportForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="bugReportLabel">Report a Bug</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="bugPageSelect" class="form-label">Affected Section / Tab</label>
+            <select class="form-select" id="bugPageSelect" name="bug_section">
+              <option value="Command Center">Command Center</option>
+              <option value="Shipments">Shipments</option>
+              <option value="Analytics">Analytics</option>
+              <option value="Network">Network</option>
+              <option value="Reports">Reports</option>
+              <option value="+ New shipment" selected>+ New shipment</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="bugSummaryInput" class="form-label">Issue Summary</label>
+            <input type="text" class="form-control" id="bugSummaryInput" name="bug_summary" placeholder="e.g., Distance did not update after selecting hubs" required>
+          </div>
+          <div class="mb-0">
+            <label for="bugStepsInput" class="form-label">Steps to Reproduce &amp; Expected Behavior</label>
+            <textarea class="form-control" id="bugStepsInput" name="bug_steps" rows="3" placeholder="Describe what you did and what happened..." required></textarea>
+          </div>
+          <div id="bugReportFeedback" class="alert alert-success mt-3 mb-0 d-none" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Bug Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+  const bugForm = document.getElementById("bugReportForm");
+  const feedback = document.getElementById("bugReportFeedback");
+  if (bugForm && feedback) {
+    bugForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const sec = document.getElementById("bugPageSelect")?.value || "General";
+      const sum = (document.getElementById("bugSummaryInput")?.value || "").trim();
+      feedback.textContent = "Bug noted for [" + sec + "]: " + sum;
+      feedback.classList.remove("d-none");
+      bugForm.reset();
+      const secEl = document.getElementById("bugPageSelect");
+      if (secEl) secEl.value = sec;
+    });
+  }
+})();
+</script>
+
+</body></html>
