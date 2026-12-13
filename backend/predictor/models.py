@@ -1,4 +1,4 @@
-
+﻿
 from django.db import models
 from datetime import timedelta
 
@@ -11,6 +11,46 @@ class Carrier(models.Model):
     def __str__(self):
         return f"{self.name} (Avg Delay: {self.historical_delay_avg:.1f}h)"
 
+
+
+HUB_DISTANCES_KM = {
+    ("Ahmedabad", "Bengaluru"): 1250.0,
+    ("Ahmedabad", "Chennai"): 1580.0,
+    ("Ahmedabad", "Delhi"): 930.0,
+    ("Ahmedabad", "Hyderabad"): 1015.0,
+    ("Ahmedabad", "Kolkata"): 2070.0,
+    ("Ahmedabad", "Mumbai"): 525.0,
+    ("Bengaluru", "Chennai"): 350.0,
+    ("Bengaluru", "Delhi"): 2150.0,
+    ("Bengaluru", "Hyderabad"): 570.0,
+    ("Bengaluru", "Kolkata"): 1870.0,
+    ("Bengaluru", "Mumbai"): 985.0,
+    ("Chennai", "Delhi"): 2190.0,
+    ("Chennai", "Hyderabad"): 625.0,
+    ("Chennai", "Kolkata"): 1660.0,
+    ("Chennai", "Mumbai"): 1335.0,
+    ("Delhi", "Hyderabad"): 1560.0,
+    ("Delhi", "Kolkata"): 1500.0,
+    ("Delhi", "Mumbai"): 1420.0,
+    ("Hyderabad", "Kolkata"): 1490.0,
+    ("Hyderabad", "Mumbai"): 710.0,
+    ("Kolkata", "Mumbai"): 2050.0,
+}
+
+
+def get_hub_distance_km(origin: str, destination: str):
+    o = (origin or "").strip().lower()
+    d = (destination or "").strip().lower()
+    if not o or not d:
+        return None
+    if o == d:
+        return 15.0
+    for (src, dst), km in HUB_DISTANCES_KM.items():
+        s_low = src.lower()
+        d_low = dst.lower()
+        if (s_low == o and d_low == d) or (s_low == d and d_low == o):
+            return float(km)
+    return None
 
 class Shipment(models.Model):
     RISK_CHOICES = [
@@ -90,6 +130,11 @@ class Shipment(models.Model):
             self.risk_level = "WATCH"
         else:
             self.risk_level = "ON_TIME"
+        computed_distance = get_hub_distance_km(self.origin, self.destination)
+        if computed_distance is not None:
+            self.distance_km = computed_distance
+        elif self.distance_km in (None, 0, 0.0):
+            self.distance_km = 500.0
 
         super().save(*args, **kwargs)
 
@@ -99,3 +144,4 @@ class Shipment(models.Model):
             f"{self.origin} -> {self.destination} "
             f"({self.risk_level})"
         )
+
