@@ -30,9 +30,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-2a6_i52g*il_8=-mj=r5j(fmb5!41j4%2tamhfmzr%tlb_gs*6'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
+
+
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS",
+        "logi-predict.onrender.com,.onrender.com,localhost,127.0.0.1",
+    ).split(",")
+    if h.strip()
+]
 
 
 # Application definition
