@@ -113,6 +113,7 @@ body{background:#e3e8ee;color:#142238;font-family:Inter,"Segoe UI",sans-serif}.s
                                 {% endfor %}
                             </select>
                         </div>
+<button type="submit" name="action" value="save_distance" id="saveHubDistanceBtn" class="btn btn-outline-primary w-100 mt-2" style="display: none;">Save</button>
                     </div>
 
                     <div class="mb-3">
@@ -150,7 +151,6 @@ body{background:#e3e8ee;color:#142238;font-family:Inter,"Segoe UI",sans-serif}.s
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 fw-semibold">Run Delay Forecast & Log Shipment</button>
-<button type="submit" name="action" value="save_distance" id="saveHubDistanceBtn" class="btn btn-outline-primary w-100 mt-2" style="display: none;">Save</button>
 <script>
 (function () {
   const originEl = document.querySelector('[name="origin"]');
@@ -190,27 +190,10 @@ const riskPercent=Number('{{ total_count }}')?Math.round(100*Number('{{ at_risk_
 </script>
 <!-- Privacy Policy & Bug Report Quick Bar + Modals -->
 <div id="supportBar" class="d-flex justify-content-end gap-2 mt-3 mb-2">
-  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#privacyPolicyModal">Privacy Policy</button>
   <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#bugReportModal">Bug Report</button>
 </div>
 
-<div class="modal fade" id="privacyPolicyModal" tabindex="-1" aria-labelledby="privacyPolicyLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="privacyPolicyLabel">Privacy Policy — Logi-Predict</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <p><strong>Data Usage:</strong> Shipment route details (origin hub, destination hub, carrier, warehouse/transit hours, and weather inputs) are used to compute hub distances, log shipment records, and generate delay delay forecasts.</p>
-        <p><strong>Storage &amp; Retention:</strong> Deployed demo instances may use ephemeral storage where local database changes can reset across restarts or redeploys. Avoid entering sensitive personal or confidential customer data during testing.</p>
-        <p class="mb-0"><strong>Telemetry &amp; Diagnostics:</strong> Basic operational status and error diagnostics may be recorded to keep the forecasting service reliable.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
+
 </div>
 
 <div class="modal fade" id="bugReportModal" tabindex="-1" aria-labelledby="bugReportLabel" aria-hidden="true">
