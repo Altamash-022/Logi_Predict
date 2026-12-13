@@ -1,4 +1,4 @@
-import json
+﻿import json
 import uuid
 from datetime import timedelta
 from django.contrib import messages
@@ -14,14 +14,19 @@ def dashboard(request):
     metadata = DelayPredictorService.get_metadata()
     carriers = Carrier.objects.all().order_by("name")
 
-    if request.method == "POST" and request.POST.get("action") == "predict_new":
-        origin = request.POST.get("origin")
-        destination = request.POST.get("destination")
-        carrier_name = request.POST.get("carrier")
-        distance_km = float(request.POST.get("distance_km", 500))
-        warehouse_hours = float(request.POST.get("warehouse_processing_hours", 1.5))
-        transit_hours = float(request.POST.get("planned_transit_hours", 18))
+        if request.method == "POST" and request.POST.get("action") in {"predict_new", "save_new"}:
+        action_type = request.POST.get("action")
+        origin = (request.POST.get("origin") or "").strip()
+        destination = (request.POST.get("destination") or "").strip()
+        carrier_name = (request.POST.get("carrier") or "").strip()
+        distance_km = float(request.POST.get("distance_km") or 500)
+        warehouse_hours = float(request.POST.get("warehouse_processing_hours") or 1.5)
+        transit_hours = float(request.POST.get("planned_transit_hours") or 18)
         weather_override = request.POST.get("weather_condition") or None
+
+        if not carrier_name:
+            first_carrier = Carrier.objects.order_by("name").first()
+            carrier_name = first_carrier.name if first_carrier else "Standard Carrier"
 
         weather_data = MockWeatherService.get_route_weather(
             destination=destination, override_condition=weather_override
@@ -31,7 +36,7 @@ def dashboard(request):
         carrier_obj, _ = Carrier.objects.get_or_create(
             name=carrier_name,
             defaults={
-                "historical_delay_avg": metadata["carrier_avg_delays"].get(
+                "historical_delay_avg": metadata.get("carrier_avg_delays", {}).get(
                     carrier_name, 2.5
                 )
             },
@@ -40,17 +45,22 @@ def dashboard(request):
         created_dt = timezone.now()
         planned_dt = created_dt + timedelta(hours=transit_hours)
 
-        pred_delay = DelayPredictorService.predict_delay(
-            origin=origin,
-            destination=destination,
-            carrier=carrier_obj.name,
-            weather_condition=weather_condition,
-            distance_km=distance_km,
-            warehouse_processing_hours=warehouse_hours,
-            historical_carrier_delay_avg=carrier_obj.historical_delay_avg,
-            shipment_created_at=created_dt.isoformat(),
-            planned_eta=planned_dt.isoformat(),
-        )
+        if action_type == "predict_new":
+            pred_delay = float(
+                DelayPredictorService.predict_delay(
+                    origin=origin,
+                    destination=destination,
+                    carrier=carrier_obj.name,
+                    weather_condition=weather_condition,
+                    distance_km=distance_km,
+                    warehouse_processing_hours=warehouse_hours,
+                    historical_carrier_delay_avg=carrier_obj.historical_delay_avg,
+                    shipment_created_at=created_dt.isoformat(),
+                    planned_eta=planned_dt.isoformat(),
+                )
+            )
+        else:
+            pred_delay = 0.0
 
         new_shipment = Shipment.objects.create(
             shipment_id=f"SHP-{uuid.uuid4().hex[:6].upper()}",
@@ -66,17 +76,25 @@ def dashboard(request):
             predicted_delay_hours=pred_delay,
         )
 
-       
-        messages.success(
-            request,
-            f"Shipment: {new_shipment.shipment_id} | "
-            f"Weather: {weather_condition} | "
-            f"Predicted Delay: {pred_delay:.2f} hours | "
-            f"Predicted ETA: "
-            f"{timezone.localtime(new_shipment.predicted_eta):%d-%m-%Y %H:%M} | "
-            f"Delivery Status: {new_shipment.delivery_status} | "
-            f"Risk: {new_shipment.get_risk_level_display()}"
-        )
+        if action_type == "predict_new":
+            messages.success(
+                request,
+                f"Shipment: {new_shipment.shipment_id} | "
+                f"Weather: {weather_condition} | "
+                f"Predicted Delay: {pred_delay:.2f} hours | "
+                f"Predicted ETA: "
+                f"{timezone.localtime(new_shipment.predicted_eta):%d-%m-%Y %H:%M} | "
+                f"Delivery Status: {new_shipment.delivery_status} | "
+                f"Risk: {new_shipment.get_risk_level_display()}"
+            )
+        else:
+            messages.success(
+                request,
+                f"Saved Shipment: {new_shipment.shipment_id} | "
+                f"Route: {new_shipment.origin} -> {new_shipment.destination} "
+                f"({new_shipment.distance_km:.0f} km) | "
+                f"Carrier: {carrier_obj.name}"
+            )
         return redirect("dashboard")
 
 
@@ -162,3 +180,4 @@ from django.http import JsonResponse
 
 def health_check(request):
     return JsonResponse({"status": "ok"})
+
