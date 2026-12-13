@@ -145,7 +145,38 @@ body{background:#e3e8ee;color:#142238;font-family:Inter,"Segoe UI",sans-serif}.s
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 fw-semibold">Run Delay Forecast & Log Shipment</button>
-<button type="submit" name="action" value="save_new" class="btn btn-outline-secondary w-100 mt-2">Save Shipment</button>
+<button type="submit" name="action" value="save_distance" id="saveHubDistanceBtn" class="btn btn-outline-primary w-100 mt-2" style="display: none;">Save</button>
+<script>
+(function () {
+  const originEl = document.querySelector('[name="origin"]');
+  const destEl = document.querySelector('[name="destination"]');
+  const saveBtn = document.getElementById("saveHubDistanceBtn");
+  const distEl = document.querySelector('[name="distance_km"]');
+
+  function toggleSaveBtn() {
+    if (!originEl || !destEl || !saveBtn) return;
+    const oVal = (originEl.value || "").trim();
+    const dVal = (destEl.value || "").trim();
+    saveBtn.style.display = (oVal && dVal) ? "block" : "none";
+  }
+
+  if (originEl) {
+    originEl.addEventListener("change", toggleSaveBtn);
+    originEl.addEventListener("input", toggleSaveBtn);
+  }
+  if (destEl) {
+    destEl.addEventListener("change", toggleSaveBtn);
+    destEl.addEventListener("input", toggleSaveBtn);
+  }
+  toggleSaveBtn();
+
+  const flashTexts = Array.from(document.querySelectorAll(".alert, .message")).map(el => el.textContent || "");
+  const match = flashTexts.join(" ").match(/Distance saved:\s*([0-9]+(?:\.[0-9]+)?)\s*km/i);
+  if (match && distEl) {
+    distEl.value = match[1];
+  }
+})();
+</script>
                 </form></div></section><section class="page" id="network"><h1 class="section-title">Shipment network</h1><div class="panel"><h5>Recorded origin and destination corridors</h5><p class="muted">Route list from the current shipment results; not live GPS or optimized routing.</p>{% for s in shipments %}<div class="route-row"><b>{{ s.origin }} → {{ s.destination }}</b><span>{{ s.distance_km|floatformat:0 }} km · {{ s.predicted_delay_hours }}h delay</span></div>{% empty %}<p>No shipments</p>{% endfor %}</div></section><section class="page" id="reports"><h1 class="section-title">Reports &amp; exports</h1><div class="panel"><h5>Shipment report</h5><p>Export the current filtered shipment table (up to 50 records).</p><div class="report-actions"><button class="btn btn-primary" id="export">Export CSV</button><button class="btn btn-outline-secondary" data-page="analytics">Model performance</button></div><div class="metric">MAE <strong>{{ model_metrics.mae }}h</strong></div><div class="metric">RMSE <strong>{{ model_metrics.rmse }}h</strong></div></div></section></main><footer>Logi-Predict · Academic demonstration · ETA in UTC · Weather and rerouting are simulated</footer></div><script>
 const pages=['command','shipments','analytics','predict','network','reports'];let charts=[];function show(p){if(!pages.includes(p))p='command';document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id===p));document.querySelectorAll('nav button').forEach(e=>e.classList.toggle('active',e.dataset.page===p));location.hash=p;requestAnimationFrame(()=>charts.forEach(c=>c.resize()));}document.querySelectorAll('[data-page]').forEach(e=>e.addEventListener('click',()=>show(e.dataset.page)));window.addEventListener('hashchange',()=>{let p=location.hash.slice(1);if(pages.includes(p)&&!document.getElementById(p).classList.contains('active'))show(p)});function inspectRow(b){document.querySelectorAll('tr.selected').forEach(r=>r.classList.remove('selected'));b.closest('tr').classList.add('selected');let cells=[...b.closest('tr').cells];let labels=['Shipment ID','Route','Carrier','Weather','Distance / warehouse','Predicted delay','Planned ETA (UTC)','Predicted ETA (UTC)','Delivery status','Risk'];let d=document.getElementById('details');d.replaceChildren();labels.forEach((label,i)=>{let box=document.createElement('div');box.className='alertline';let a=document.createElement('div');a.className='muted';a.textContent=label;let v=document.createElement('strong');v.textContent=cells[i].textContent.trim();box.append(a,v);d.append(box)});}
 const wl={{ weather_labels_json|safe }},wv={{ weather_values_json|safe }},cl={{ carrier_labels_json|safe }},cv={{ carrier_values_json|safe }};function chart(id,labels,values,color,type='bar'){charts.push(new Chart(document.getElementById(id),{type,data:{labels,datasets:[{data:values,backgroundColor:color,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut'}},...(type==='bar'?{scales:{y:{beginAtZero:true}}}:{})}}))}show(location.hash.slice(1)|| (location.search?'shipments':'command'));if(window.Chart){chart('weatherOverview',wl,wv,'#3978f6');chart('carrierOverview',cl,cv,'#3978f6');chart('weatherChart',wl,wv,'#79d96b');chart('carrierChart',cl,cv,'#39a96b');const total=Number('{{ total_count }}'),risk=Number('{{ at_risk_count }}'),watch=Number('{{ watch_count }}');chart('riskChart',['At risk','Watch','Low risk'],[risk,watch,Math.max(0,total-risk-watch)],['#ef5350','#f5b942','#36b779'],'doughnut');}else{document.querySelectorAll('.chartbox').forEach(e=>e.textContent='Charts unavailable: check internet connection.');}

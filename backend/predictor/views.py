@@ -14,6 +14,55 @@ def dashboard(request):
     metadata = DelayPredictorService.get_metadata()
     carriers = Carrier.objects.all().order_by("name")
 
+    if request.method == "POST" and request.POST.get("action") == "save_distance":
+        origin = (request.POST.get("origin") or "").strip()
+        destination = (request.POST.get("destination") or "").strip()
+        carrier_name = (request.POST.get("carrier") or "").strip()
+        warehouse_hours = float(request.POST.get("warehouse_processing_hours") or 1.5)
+        transit_hours = float(request.POST.get("planned_transit_hours") or 18)
+        weather_override = request.POST.get("weather_condition") or None
+
+        if not carrier_name:
+            first_carrier = Carrier.objects.order_by("name").first()
+            carrier_name = first_carrier.name if first_carrier else "Standard Carrier"
+
+        weather_data = MockWeatherService.get_route_weather(
+            destination=destination, override_condition=weather_override
+        )
+        weather_condition = weather_data["condition"]
+
+        carrier_obj, _ = Carrier.objects.get_or_create(
+            name=carrier_name,
+            defaults={
+                "historical_delay_avg": metadata.get("carrier_avg_delays", {}).get(
+                    carrier_name, 2.5
+                )
+            },
+        )
+
+        created_dt = timezone.now()
+        planned_dt = created_dt + timedelta(hours=transit_hours)
+
+        shipment_obj = Shipment.objects.create(
+            shipment_id=f"SHP-{uuid.uuid4().hex[:6].upper()}",
+            shipment_created_at=created_dt,
+            origin=origin,
+            destination=destination,
+            carrier=carrier_obj,
+            distance_km=0.0,
+            weather_condition=weather_condition,
+            planned_eta=planned_dt,
+            warehouse_processing_hours=warehouse_hours,
+            historical_carrier_delay_avg=carrier_obj.historical_delay_avg,
+            predicted_delay_hours=0.0,
+        )
+
+        messages.success(
+            request,
+            f"Distance saved: {shipment_obj.distance_km:.0f} km for {origin} -> {destination} ({shipment_obj.shipment_id})"
+        )
+        return redirect("dashboard")
+
     if request.method == "POST" and request.POST.get("action") in {"predict_new", "save_new"}:
         action_type = request.POST.get("action")
         origin = (request.POST.get("origin") or "").strip()
