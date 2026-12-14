@@ -14,11 +14,11 @@ class Carrier(models.Model):
 
 
 HUB_DISTANCES_KM = {
-    ("Ahmedabad", "Bengaluru"): 1250.0,
-    ("Ahmedabad", "Chennai"): 1580.0,
-    ("Ahmedabad", "Delhi"): 930.0,
-    ("Ahmedabad", "Hyderabad"): 1015.0,
-    ("Ahmedabad", "Kolkata"): 2070.0,
+    ("Ahmedabad", "Bengaluru"): 1490.0,
+    ("Ahmedabad", "Chennai"): 1810.0,
+    ("Ahmedabad", "Delhi"): 940.0,
+    ("Ahmedabad", "Hyderabad"): 1220.0,
+    ("Ahmedabad", "Kolkata"): 2060.0,
     ("Ahmedabad", "Mumbai"): 525.0,
     ("Bengaluru", "Chennai"): 350.0,
     ("Bengaluru", "Delhi"): 2150.0,
@@ -27,14 +27,14 @@ HUB_DISTANCES_KM = {
     ("Bengaluru", "Mumbai"): 985.0,
     ("Chennai", "Delhi"): 2190.0,
     ("Chennai", "Hyderabad"): 625.0,
-    ("Chennai", "Kolkata"): 1660.0,
-    ("Chennai", "Mumbai"): 1335.0,
-    ("Delhi", "Hyderabad"): 1560.0,
-    ("Delhi", "Kolkata"): 1500.0,
+    ("Chennai", "Kolkata"): 1680.0,
+    ("Chennai", "Mumbai"): 1290.0,
+    ("Delhi", "Hyderabad"): 1550.0,
+    ("Delhi", "Kolkata"): 1470.0,
     ("Delhi", "Mumbai"): 1420.0,
-    ("Hyderabad", "Kolkata"): 1490.0,
+    ("Hyderabad", "Kolkata"): 1500.0,
     ("Hyderabad", "Mumbai"): 710.0,
-    ("Kolkata", "Mumbai"): 2050.0,
+    ("Kolkata", "Mumbai"): 1950.0,
 }
 
 
