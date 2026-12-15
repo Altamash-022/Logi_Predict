@@ -65,7 +65,7 @@ This project was built collaboratively by a 5-member team, with each member owni
 - **Backend & ORM:** Python, Django, SQLite
 - **Machine Learning & Data:** Scikit-Learn / Joblib, NumPy, Pandas
 - **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js
-- **Deployment & Security:** Git, GitHub, Render PaaS, WhiteNoise, Environment-based Secrets
+- **Deployment & Security:** Git, GitHub, Render
 
 ---
 
