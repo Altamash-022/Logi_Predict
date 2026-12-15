@@ -115,20 +115,158 @@ This project was built collaboratively by a 5-member team, with each member owni
 
 ```text
 Logi_Predict/
+├── .git/
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── UI_README.txt
+├── update-log.txt
+│
 ├── backend/
-│   ├── config/                 # Django project settings, URLs & WSGI
+│   ├── .env.example
+│   ├── db.sqlite3
+│   ├── manage.py
+│   ├── requirements.txt
+│   ├── requirements_backend.txt
+│   ├── update-log.txt
+│   │
+│   ├── config/
+│   │   ├── __init__.py
+│   │   ├── asgi.py
+│   │   ├── settings.py
+│   │   ├── urls.py
+│   │   └── wsgi.py
+│   │
 │   ├── predictor/
-│   │   ├── migrations/         # Database schema & default carrier seeds
-│   │   ├── static/images/      # Lightweight SVG favicon & OG preview
-│   │   ├── templates/predictor/# Dashboard, Privacy, Terms, Bug Report & 404
-│   │   ├── admin.py            # Django Admin config (Shipments, Carriers, BugReports)
-│   │   ├── models.py           # Shipment, Carrier, BugReport & HUB_DISTANCES_KM
-│   │   ├── sitemaps.py         # Static view sitemap generator
-│   │   ├── urls.py             # App-level routing
-│   │   └── views.py            # Forecast, save_distance, validation & legal views
-│   ├── .env.example            # Safe environment variable template
-│   └── manage.py
-└── README.md
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── api_views.py
+│   │   ├── apps.py
+│   │   ├── model.py
+│   │   ├── models.py
+│   │   ├── models.py.bak
+│   │   ├── models_backup_step52.py
+│   │   ├── serializers.py
+│   │   ├── sitemaps.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views.py
+│   │   ├── views_backup.py
+│   │   │
+│   │   ├── management/
+│   │   │   ├── __init__.py
+│   │   │   └── commands/
+│   │   │       ├── __init__.py
+│   │   │       └── seed_shipments.py
+│   │   │
+│   │   ├── migrations/
+│   │   │   ├── __init__.py
+│   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_seed_default_carriers.py
+│   │   │   └── 0003_bugreport.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── __init__.py
+│   │   │   ├── features.py
+│   │   │   ├── ml_predictor.py
+│   │   │   ├── ml_predictor_backup.py
+│   │   │   └── weather_service.py
+│   │   │
+│   │   ├── static/
+│   │   │   └── images/
+│   │   │       ├── favicon.svg
+│   │   │       └── og-preview.svg
+│   │   │
+│   │   └── templates/
+│   │       └── predictor/
+│   │           ├── 404.html
+│   │           ├── bug_report.html
+│   │           ├── dashboard.html
+│   │           ├── dashboard_backup.html
+│   │           ├── dashboard_backup_step55.html
+│   │           ├── dashboard_backup_step57.html
+│   │           ├── privacy.html
+│   │           └── terms.html
+│   │
+│   └── staticfiles/
+│       ├── staticfiles.json
+│       ├── admin/
+│       ├── images/
+│       └── predictor/
+│
+├── ml_pipeline/
+│   ├── train_model.py
+│   └── artifacts/
+│       ├── delay_xgb_pipeline.joblib
+│       ├── delivery_delay_model.joblib
+│       ├── model_metadata.json
+│       └── model_metadata_backup.json
+│
+├── ML_Training/
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── categorical_cleaning.py
+│   ├── data_cleaning.py
+│   ├── data_quality_check.py
+│   ├── datetime_validation.py
+│   ├── inspect_data.py
+│   ├── outlier_analysis.py
+│   ├── target_validation.py
+│   │
+│   ├── src/
+│   │   ├── app.py
+│   │   ├── features.py
+│   │   ├── final_evaluation.py
+│   │   ├── gradient_boosting.py
+│   │   ├── hyperparameter_tuning.py
+│   │   ├── linear_regression.py
+│   │   ├── model_comparison.py
+│   │   ├── predict.py
+│   │   ├── preprocessing.py
+│   │   ├── random_forest.py
+│   │   └── train_test_split.py
+│   │
+│   ├── dataset/
+│   │   ├── raw/
+│   │   │   └── shipments_india_synthetic_5000.csv
+│   │   ├── cleaned/
+│   │   │   └── shipments_cleaned.csv
+│   │   └── processed/
+│   │       └── shipments_cleaned.csv
+│   │
+│   ├── models/
+│   │   ├── actual_vs_predicted.png
+│   │   ├── best_tuned_model.joblib
+│   │   ├── delivery_delay_model.joblib
+│   │   ├── evaluation_report.txt
+│   │   ├── feature_importance.csv
+│   │   ├── feature_importance.png
+│   │   ├── gradient_boosting_model.joblib
+│   │   ├── gradient_boosting_predictions.csv
+│   │   ├── mae_comparison.png
+│   │   ├── model_comparison.csv
+│   │   ├── r2_comparison.png
+│   │   ├── random_forest_model.joblib
+│   │   ├── random_forest_predictions.csv
+│   │   ├── residual_analysis.png
+│   │   ├── rmse_comparison.png
+│   │   ├── test_predictions.csv
+│   │   └── tuning_results.csv
+│   │
+│   └── reports/
+│       ├── outlier_records.csv
+│       └── graphs/
+│           ├── delay_boxplot.png
+│           └── delay_distribution.png
+│
+├── Clean Data/
+│   └── shipments_cleaned.csv
+│
+└── extracted_clean/
+    └── Logi_Predict/
+        └── Duplicate/clean copy of the project,
+            including backend, ML pipeline, training files,
+            datasets, static assets, backups and generated files.
 ```
 
 ---
